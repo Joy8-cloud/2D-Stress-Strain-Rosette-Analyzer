@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rosette Analyzer | EMT 5203</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">RA</div>
+  <div>
+    <h1> ROSETTE ANALYZER TEST</h1>>
+    <p>2D Stress &amp; Strain Analysis · EMT 5203</p>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-panel="stressPanel">2D Stress Analysis</button>
+  <button class="tab" data-panel="rosettePanel">Strain Rosette Analysis</button>
+  <button class="tab" data-panel="validationPanel">Validation Cases</button>
+  <button class="tab" data-panel="aboutPanel">Equations &amp; Assumptions</button>
+</nav>
+
+<main>
+  <section id="stressPanel" class="panel active">
+    <div class="intro">
+      <h2>Two-dimensional stress analysis</h2>
+      <p>Enter the in-plane stress components and the angle of the plane. Angles are measured counterclockwise from the positive x-axis.</p>
+    </div>
+    <div class="layout">
+      <form id="stressForm" class="card">
+        <h3>Stress inputs</h3>
+        <label>Normal stress σx <span>(MPa)</span><input id="sx" type="number" step="any" value="100" required></label>
+        <label>Normal stress σy <span>(MPa)</span><input id="sy" type="number" step="any" value="40" required></label>
+        <label>Shear stress τxy <span>(MPa)</span><input id="txy" type="number" step="any" value="30" required></label>
+        <label>Selected plane angle θ <span>(degrees)</span><input id="stressAngle" type="number" step="any" value="30" required></label>
+        <button class="primary" type="submit">Calculate stress state</button>
+      </form>
+      <div class="card results">
+        <h3>Stress results</h3>
+        <div id="stressResults" class="result-grid"><p class="muted">Enter values and select Calculate.</p></div>
+      </div>
+    </div>
+    <div class="visual-grid">
+      <div class="card"><h3>Mohr's circle of stress</h3><div id="stressMohr" class="plot"></div></div>
+      <div class="card"><h3>Rotated stress element</h3><div id="stressElement" class="element"><p class="muted">Calculate to display the rotated element.</p></div></div>
+    </div>
+  </section>
+
+  <section id="rosettePanel" class="panel">
+    <div class="intro">
+      <h2>Strain rosette analysis</h2>
+      <p>Choose a standard rosette, enter the three gauge readings and material properties. Strain readings can be entered in microstrain (με).</p>
+    </div>
+    <div class="layout">
+      <form id="rosetteForm" class="card">
+        <h3>Rosette inputs</h3>
+        <label>Rosette configuration
+          <select id="rosetteType">
+            <option value="rectangular">Rectangular (0°, 45°, 90°)</option>
+            <option value="delta">Delta (0°, 60°, 120°)</option>
+          </select>
+        </label>
+        <div class="two">
+          <label>Gauge A <span>(με)</span><input id="gA" type="number" step="any" value="100" required></label>
+          <label>Gauge B <span>(με)</span><input id="gB" type="number" step="any" value="200" required></label>
+        </div>
+        <label>Gauge C <span>(με)</span><input id="gC" type="number" step="any" value="50" required></label>
+        <label>Young's modulus E <span>(GPa)</span><input id="young" type="number" min="0.000001" step="any" value="200" required></label>
+        <label>Poisson's ratio ν <span>(dimensionless)</span><input id="poisson" type="number" min="-0.99" max="0.4999" step="any" value="0.3" required></label>
+        <button class="primary" type="submit">Calculate rosette</button>
+      </form>
+      <div class="card results">
+        <h3>Strain and stress results</h3>
+        <div id="rosetteResults" class="result-grid"><p class="muted">Enter readings and select Calculate.</p></div>
+      </div>
+    </div>
+    <div class="visual-grid">
+      <div class="card"><h3>Mohr's circle of strain</h3><div id="strainMohr" class="plot"></div></div>
+      <div class="card"><h3>Rosette layout</h3><div id="rosetteDiagram" class="element"><p class="muted">Calculate to display the rosette.</p></div></div>
+    </div>
+  </section>
+
+  <section id="validationPanel" class="panel">
+    <div class="intro">
+      <h2>Validation examples</h2>
+      <p>Use these built-in cases as starting points. Independently hand-calculate each case and record your own expected values before submitting your report.</p>
+    </div>
+    <div class="card">
+      <h3>2D stress case 1</h3>
+      <p>σx = 100 MPa, σy = 40 MPa, τxy = 30 MPa, selected plane = 30°.</p>
+      <button class="secondary" id="loadStressCase">Load this case into Stress Analysis</button>
+      <p class="small">Expected checks: average normal stress = 70 MPa; Mohr radius = √(30² + 30²) = 42.4264 MPa; principal stresses ≈ 112.4264 MPa and 27.5736 MPa.</p>
+    </div>
+    <div class="card">
+      <h3>2D stress case 2</h3>
+      <p>σx = 80 MPa, σy = 20 MPa, τxy = -15 MPa, selected plane = 45°.</p>
+      <p class="small">Expected checks: average normal stress = 50 MPa; Mohr radius = √(30² + 15²) = 33.5410 MPa; principal stresses ≈ 83.5410 MPa and 16.4590 MPa.</p>
+    </div>
+    <div class="card">
+      <h3>Rectangular rosette case</h3>
+      <p>Gauge readings: A = 100 με at 0°, B = 200 με at 45°, C = 50 με at 90°. E = 200 GPa, ν = 0.30.</p>
+      <button class="secondary" id="loadRectCase">Load rectangular case</button>
+      <p class="small">Expected strain components: εx = 100 με, εy = 50 με, γxy = 250 με.</p>
+    </div>
+    <div class="card">
+      <h3>Delta rosette case</h3>
+      <p>Gauge readings: A = 100 με at 0°, B = 200 με at 60°, C = 50 με at 120°. E = 200 GPa, ν = 0.30.</p>
+      <button class="secondary" id="loadDeltaCase">Load delta case</button>
+      <p class="small">Expected strain components: εx = 100 με, εy ≈ 133.3333 με, γxy ≈ 173.2051 με.</p>
+    </div>
+    <p class="notice">Validation reminder: the values above are check values, not a substitute for your own independent hand calculations. Compare all reported outputs, including angles and selected-plane stresses.</p>
+  </section>
+
+  <section id="aboutPanel" class="panel">
+    <div class="intro"><h2>Equations, assumptions and conventions</h2><p>This section documents the mathematical model used by the application.</p></div>
+    <div class="card">
+      <h3>2D stress transformation</h3>
+      <p>σθ = (σx + σy)/2 + (σx − σy)/2 cos(2θ) + τxy sin(2θ)</p>
+      <p>τθ = −(σx − σy)/2 sin(2θ) + τxy cos(2θ)</p>
+      <p>σ1,2 = σavg ± √[((σx − σy)/2)² + τxy²]</p>
+      <p>τmax,in-plane = √[((σx − σy)/2)² + τxy²]</p>
+      <h3>Strain transformation</h3>
+      <p>εθ = εx cos²θ + εy sin²θ + (γxy/2) sin(2θ)</p>
+      <p>γxy is engineering shear strain. The Mohr-circle vertical coordinate is γ/2.</p>
+      <h3>Plane-stress constitutive equations</h3>
+      <p>σx = E(εx + νεy)/(1 − ν²); σy = E(εy + νεx)/(1 − ν²)</p>
+      <p>τxy = Eγxy/[2(1 + ν)]</p>
+      <p>For principal strains: σ1 = E(ε1 + νε2)/(1 − ν²), σ2 = E(ε2 + νε1)/(1 − ν²).</p>
+      <h3>Assumptions and sign conventions</h3>
+      <ul>
+        <li>Material is homogeneous, isotropic and linearly elastic.</li>
+        <li>Rosette stress conversion assumes plane stress.</li>
+        <li>Tension and tensile strain are positive; compression is negative.</li>
+        <li>Positive shear follows the transformation equations used in this application.</li>
+        <li>Angles are measured counterclockwise from the positive x-axis.</li>
+        <li>Stress inputs and outputs are in MPa; E is entered in GPa; rosette readings are in microstrain.</li>
+        <li>Principal directions are reported modulo 180°; the two principal directions are perpendicular.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>EMT 5203 · Experimental Stress Analysis · Educational tool — verify results independently.</footer>
+<script src="script.js"></script>
+</body>
+</html>
